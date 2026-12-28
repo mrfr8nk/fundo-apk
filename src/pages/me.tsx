@@ -38,7 +38,7 @@ export function MePage() {
 
       <section className="glass mt-4 rounded-3xl p-5">
         <h2 className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted"><Server className="h-4 w-4" />Server</h2>
-        <input value={s.apiBase} onChange={(e) => settings.set({ apiBase: e.target.value })} placeholder={site.defaultApi} autoCapitalize="none" autoCorrect="off" spellCheck={false} className="glass h-12 w-full rounded-full bg-transparent px-4 font-mono text-xs outline-none" />
+        <input value={s.apiBase} onChange={(e) => settings.set({ apiBase: e.target.value })} placeholder={site.servers[0]} autoCapitalize="none" autoCorrect="off" spellCheck={false} className="glass h-12 w-full rounded-full bg-transparent px-4 font-mono text-xs outline-none" />
         <p className="mt-2 text-[11px] text-muted">Leave empty to use the default Fundo AI server.</p>
       </section>
 

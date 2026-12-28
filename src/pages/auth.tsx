@@ -3,7 +3,9 @@ import { useNavigate, useSearch } from '@tanstack/react-router'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowLeft, Eye, EyeOff, Loader2, Lock, Phone, User as UserIcon, GraduationCap, Gift, KeyRound } from 'lucide-react'
 import { Bot } from '@/components/bots'
-import { api, signIn, ApiError, type Level, type User } from '@/lib/api'
+import { api, signIn, ApiError, findServer, base, type Level, type User } from '@/lib/api'
+import { settings } from '@/lib/settings'
+import { Server } from 'lucide-react'
 import { error, unlock, tick } from '@/lib/haptics'
 import { cn } from '@/lib/cn'
 
@@ -30,6 +32,9 @@ export function AuthPage() {
   const [needCode, setNeedCode] = useState(false)
   const [ok, setOk] = useState(false)
   const [shake, setShake] = useState(0)
+  const [srv, setSrv] = useState(false)
+  const [srvUrl, setSrvUrl] = useState(settings.get().apiBase)
+  const [srvMsg, setSrvMsg] = useState('')
   useEffect(() => { setMode(m === 'signup' ? 'signup' : 'login') }, [m])
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF((x) => ({ ...x, [k]: e.target.value }))
 
@@ -48,7 +53,7 @@ export function AuthPage() {
       setTimeout(() => { signIn(d.token, d.user); nav({ to: '/app' }) }, 900)
     } catch (x) {
       const a = x as ApiError
-      setErr(a.message); if (a.data?.need_code) setNeedCode(true)
+      setErr(a.message); if (a.data?.need_code) setNeedCode(true); if (a.status === 0 || a.status >= 500) setSrv(true)
       error(); setShake((n) => n + 1); setBusy(false)
     }
   }
@@ -98,6 +103,19 @@ export function AuthPage() {
           {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : null}{ok ? '✓ Welcome!' : mode === 'login' ? 'Log in' : 'Create account'}
         </button>
       </form>
+      <div className="mt-4 text-center">
+        <button onClick={() => setSrv(!srv)} className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted"><Server className="h-3.5 w-3.5" />Server: {base().replace(/^https?:\/\//, '')}</button>
+        {srv && (
+          <div className="glass mt-3 rounded-3xl p-3 text-left">
+            <input value={srvUrl} onChange={(e) => setSrvUrl(e.target.value)} placeholder="https://your-fundo-server.com" autoCapitalize="none" autoCorrect="off" spellCheck={false} className="glass h-12 w-full rounded-full bg-transparent px-4 font-mono text-xs outline-none" />
+            <div className="mt-2 flex gap-2">
+              <button onClick={async () => { settings.set({ apiBase: srvUrl.trim() }); setSrvMsg('Testing…'); const ok = srvUrl.trim() ? await fetch(srvUrl.trim().replace(/\/+$/, '') + '/healthz').then((r) => r.json()).then((j) => !!j.ok).catch(() => false) : !!(await findServer()); setSrvMsg(ok ? '✓ Server is online. Try again.' : '✗ No Fundo AI server answered there.'); if (ok) setErr('') }} className="press btn-brand flex-1 rounded-full py-2.5 text-xs font-extrabold">Save and test</button>
+              <button onClick={async () => { settings.set({ apiBase: '' }); setSrvUrl(''); setSrvMsg((await findServer()) ? '✓ Found a server automatically.' : '✗ No default server answered.') }} className="press glass flex-1 rounded-full py-2.5 text-xs font-extrabold">Auto-detect</button>
+            </div>
+            {srvMsg && <p className="mt-2 text-center text-xs font-semibold">{srvMsg}</p>}
+          </div>
+        )}
+      </div>
       {needCode && mode === 'signup' && <p className="mt-3 text-center text-xs text-muted">This number already uses Fundo AI on WhatsApp. Send <b>weblink</b> to the bot to get your code.</p>}
     </div>
   )
