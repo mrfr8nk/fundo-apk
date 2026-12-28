@@ -41,7 +41,14 @@ jobs:
 
       - name: Install and build web app
         run: |
-          npm ci
+          export CI=0
+          # 'Exit handler never called!' is a flaky npm bug on runners: install with a retry + cache flush
+          npm install --no-audit --no-fund || {
+            npm cache clean --force >/dev/null 2>&1 || true
+            rm -rf node_modules
+            sleep 10
+            npm install --no-audit --no-fund
+          }
           npm run build
 
       - name: Sync Capacitor
