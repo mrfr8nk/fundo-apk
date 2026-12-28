@@ -39,17 +39,13 @@ jobs:
           "$sdk_dir/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$sdk_dir" "platforms;android-35" "build-tools;35.0.0" "platform-tools"
           echo "ANDROID_HOME=$sdk_dir" >> "$GITHUB_ENV"
 
+      - name: Install pnpm
+        run: npm install -g pnpm@10
+
       - name: Install and build web app
         run: |
-          export CI=0
-          # 'Exit handler never called!' is a flaky npm bug on runners: install with a retry + cache flush
-          npm install --no-audit --no-fund || {
-            npm cache clean --force >/dev/null 2>&1 || true
-            rm -rf node_modules
-            sleep 10
-            npm install --no-audit --no-fund
-          }
-          npm run build
+          pnpm install
+          pnpm run build
 
       - name: Sync Capacitor
         run: npx cap sync android
