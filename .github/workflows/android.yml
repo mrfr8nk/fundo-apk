@@ -78,11 +78,15 @@ jobs:
 
       - name: Build release APK
         working-directory: android
-        run: ./gradlew --no-daemon assembleRelease
+        run: |
+          export ANDROID_SDK_ROOT="${ANDROID_HOME}"   # runners pre-set a conflicting stock SDK path
+          ./gradlew --no-daemon assembleRelease
 
       - name: Build debug APK
         working-directory: android
-        run: ./gradlew --no-daemon assembleDebug
+        run: |
+          export ANDROID_SDK_ROOT="${ANDROID_HOME}"
+          ./gradlew --no-daemon assembleDebug
 
       - name: Collect APKs
         run: |
