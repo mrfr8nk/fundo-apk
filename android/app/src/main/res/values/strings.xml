@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Fundo AI</string>
+    <string name="title_activity_main">Fundo AI</string>
+    <string name="package_name">com.fundoai.app</string>
+    <string name="custom_url_scheme">com.fundoai.app</string>
+</resources>
